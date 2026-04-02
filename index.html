@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mohammad — The Bactrian Legacy</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8C96A;
+    --gold-dim: #7A6230;
+    --lapis: #1A3A6B;
+    --lapis-light: #2B5BA8;
+    --lapis-dark: #0D1F3C;
+    --earth: #3D2B1F;
+    --sand: #F2E8D0;
+    --sand-dark: #D4C4A0;
+    --crimson: #8B2020;
+    --bg: #0A0D14;
+    --surface: #111520;
+    --surface2: #181D2E;
+    --text: #E8DCC8;
+    --text-dim: #9A8E78;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Crimson Text', serif;
+    font-size: 18px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* NOISE TEXTURE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.4;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+    padding: 4rem 2rem;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 40%, rgba(26,58,107,0.4) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 40% at 20% 80%, rgba(201,168,76,0.15) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 60% at 80% 10%, rgba(139,32,32,0.1) 0%, transparent 50%),
+      linear-gradient(180deg, #0A0D14 0%, #0D1525 50%, #0A0D14 100%);
+  }
+
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(201,168,76,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(201,168,76,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, black, transparent);
+  }
+
+  .hero-ornament {
+    position: absolute;
+    width: 600px;
+    height: 600px;
+    border: 1px solid rgba(201,168,76,0.08);
+    border-radius: 50%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    animation: rotate 60s linear infinite;
+  }
+
+  .hero-ornament::before {
+    content: '';
+    position: absolute;
+    inset: 30px;
+    border: 1px solid rgba(201,168,76,0.06);
+    border-radius: 50%;
+  }
+
+  .hero-ornament::after {
+    content: '';
+    position: absolute;
+    inset: 80px;
+    border: 1px dashed rgba(201,168,76,0.05);
+    border-radius: 50%;
+  }
+
+  @keyframes rotate { to { transform: translate(-50%, -50%) rotate(360deg); } }
+
+  .hero-content { position: relative; z-index: 2; max-width: 900px; }
+
+  .hero-kicker {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.3s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(3rem, 8vw, 7rem);
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.6s forwards;
+  }
+
+  .hero-title .line1 { color: var(--sand); display: block; }
+  .hero-title .line2 {
+    color: transparent;
+    -webkit-text-stroke: 1px var(--gold);
+    display: block;
+    font-size: clamp(2rem, 5vw, 4.5rem);
+  }
+
+  .hero-subtitle {
+    font-size: 1.2rem;
+    color: var(--text-dim);
+    max-width: 600px;
+    margin: 0 auto 3rem;
+    font-style: italic;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.9s forwards;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 3rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 1s ease 1.2s forwards;
+  }
+
+  .hero-stat {
+    text-align: center;
+  }
+
+  .hero-stat-num {
+    font-family: 'Cinzel', serif;
+    font-size: 2.5rem;
+    font-weight: 600;
+    color: var(--gold);
+    display: block;
+    line-height: 1;
+  }
+
+  .hero-stat-label {
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    font-family: 'Space Mono', monospace;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-dim);
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    font-family: 'Space Mono', monospace;
+    animation: pulse 2s ease infinite;
+    z-index: 2;
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(var(--gold), transparent);
+    animation: scrollAnim 2s ease infinite;
+  }
+
+  @keyframes scrollAnim {
+    0% { transform: scaleY(0); transform-origin: top; }
+    50% { transform: scaleY(1); transform-origin: top; }
+    51% { transform: scaleY(1); transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+  }
+
+  @keyframes pulse { 0%,100% { opacity: 0.4; } 50% { opacity: 1; } }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* SECTIONS */
+  section {
+    position: relative;
+    z-index: 1;
+    padding: 6rem 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .section-divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  .section-divider::before {
+    content: '◆';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    color: var(--gold);
+    font-size: 0.8rem;
+    background: var(--bg);
+    padding: 0 1rem;
+  }
+
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(var(--gold-dim), transparent);
+    max-width: 100px;
+  }
+
+  .section-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 600;
+    color: var(--sand);
+    margin-bottom: 1.5rem;
+    line-height: 1.1;
+  }
+
+  .section-intro {
+    font-size: 1.1rem;
+    color: var(--text-dim);
+    max-width: 700px;
+    font-style: italic;
+    margin-bottom: 4rem;
+  }
+
+  /* ANCIENT ORIGINS */
+  .civilizations-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 4rem;
+  }
+
+  .civ-card {
+    background: var(--surface);
+    border: 1px solid rgba(201,168,76,0.15);
+    padding: 2.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s;
+    cursor: default;
+  }
+
+  .civ-card:hover {
+    border-color: rgba(201,168,76,0.4);
+    transform: translateY(-4px);
+  }
+
+  .civ-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--card-accent, var(--gold));
+  }
+
+  .civ-card::after {
+    content: '';
+    position: absolute;
+    bottom: -20px;
+    right: -20px;
+    width: 120px;
+    height: 120px;
+    border: 1px solid rgba(201,168,76,0.06);
+    border-radius: 50%;
+  }
+
+  .civ-pct {
+    font-family: 'Cinzel', serif;
+    font-size: 3.5rem;
+    font-weight: 900;
+    color: var(--card-color, var(--gold));
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+
+  .civ-name {
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--sand);
+    margin-bottom: 0.5rem;
+    letter-spacing: 0.05em;
+  }
+
+  .civ-date {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--gold);
+    letter-spacing: 0.2em;
+    margin-bottom: 1rem;
+  }
+
+  .civ-desc {
+    font-size: 0.95rem;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+
+  /* BAR CHARTS */
+  .bar-section { margin-bottom: 4rem; }
+
+  .bar-group { margin-bottom: 3rem; }
+
+  .bar-group-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1.1rem;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid rgba(201,168,76,0.2);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .bar-group-title span {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+  }
+
+  .bar-item {
+    display: grid;
+    grid-template-columns: 220px 1fr 80px;
+    align-items: center;
+    gap: 1.5rem;
+    margin-bottom: 1rem;
+    opacity: 0;
+    transform: translateX(-20px);
+    transition: opacity 0.5s, transform 0.5s;
+  }
+
+  .bar-item.visible {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .bar-label {
+    font-size: 0.9rem;
+    color: var(--text-dim);
+    text-align: right;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+  }
+
+  .bar-track {
+    height: 8px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    width: 0;
+    transition: width 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+    background: var(--bar-color, var(--gold));
+    position: relative;
+  }
+
+  .bar-fill::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: inherit;
+    box-shadow: 0 0 10px currentColor;
+  }
+
+  .bar-pct {
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--sand);
+  }
+
+  /* ORACLE SECTION */
+  .oracle-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-bottom: 3rem;
+  }
+
+  .oracle-card {
+    background: var(--surface);
+    border: 1px solid rgba(201,168,76,0.15);
+    padding: 2rem;
+  }
+
+  .oracle-rank {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--text-dim);
+    margin-bottom: 0.5rem;
+  }
+
+  .oracle-pop {
+    font-family: 'Cinzel', serif;
+    font-size: 1.5rem;
+    color: var(--sand);
+    margin-bottom: 0.5rem;
+  }
+
+  .oracle-pop.top { color: var(--gold); font-size: 2rem; }
+
+  .oracle-dist {
+    font-family: 'Space Mono', monospace;
+    font-size: 1rem;
+    color: var(--gold);
+  }
+
+  .oracle-dist.top { font-size: 1.5rem; color: var(--gold-light); }
+
+  .oracle-badge {
+    display: inline-block;
+    background: rgba(201,168,76,0.15);
+    border: 1px solid var(--gold-dim);
+    color: var(--gold);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    padding: 0.3rem 0.8rem;
+    margin-top: 0.5rem;
+  }
+
+  /* HAPLOGROUP SECTION */
+  .haplo-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-bottom: 4rem;
+  }
+
+  .haplo-card {
+    background: var(--surface);
+    border: 1px solid rgba(201,168,76,0.15);
+    padding: 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .haplo-card::before {
+    content: var(--haplo-symbol);
+    position: absolute;
+    top: -20px;
+    right: -10px;
+    font-family: 'Cinzel', serif;
+    font-size: 8rem;
+    font-weight: 900;
+    color: rgba(201,168,76,0.04);
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .haplo-type {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    margin-bottom: 1rem;
+  }
+
+  .haplo-name {
+    font-family: 'Cinzel', serif;
+    font-size: 3rem;
+    font-weight: 900;
+    color: var(--sand);
+    margin-bottom: 0.5rem;
+    line-height: 1;
+  }
+
+  .haplo-age {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    margin-bottom: 1.5rem;
+  }
+
+  .haplo-desc {
+    font-size: 0.95rem;
+    color: var(--text-dim);
+    line-height: 1.7;
+  }
+
+  /* VERDICT */
+  .verdict-box {
+    background: linear-gradient(135deg, rgba(26,58,107,0.3), rgba(201,168,76,0.1));
+    border: 1px solid rgba(201,168,76,0.3);
+    padding: 4rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    margin-top: 4rem;
+  }
+
+  .verdict-box::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 50%, rgba(201,168,76,0.05), transparent);
+  }
+
+  .verdict-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+  }
+
+  .verdict-text {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.5rem, 3vw, 2.5rem);
+    font-weight: 600;
+    color: var(--sand);
+    line-height: 1.4;
+    max-width: 800px;
+    margin: 0 auto 2rem;
+  }
+
+  .verdict-sub {
+    font-size: 1rem;
+    color: var(--text-dim);
+    font-style: italic;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  /* TIMELINE */
+  .timeline {
+    position: relative;
+    padding-left: 3rem;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: linear-gradient(var(--gold-dim), transparent);
+  }
+
+  .timeline-item {
+    position: relative;
+    margin-bottom: 3rem;
+    opacity: 0;
+    transform: translateX(-20px);
+    transition: opacity 0.6s, transform 0.6s;
+  }
+
+  .timeline-item.visible {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .timeline-dot {
+    position: absolute;
+    left: -3.4rem;
+    top: 0.3rem;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 15px rgba(201,168,76,0.5);
+  }
+
+  .timeline-date {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--gold);
+    letter-spacing: 0.2em;
+    margin-bottom: 0.5rem;
+  }
+
+  .timeline-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1.2rem;
+    color: var(--sand);
+    margin-bottom: 0.5rem;
+  }
+
+  .timeline-desc {
+    font-size: 0.95rem;
+    color: var(--text-dim);
+  }
+
+  /* SUMMARY TABLE */
+  .summary-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 2rem;
+  }
+
+  .summary-table th {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    text-align: left;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid rgba(201,168,76,0.2);
+    text-transform: uppercase;
+  }
+
+  .summary-table td {
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    font-size: 0.95rem;
+    color: var(--text);
+    vertical-align: top;
+  }
+
+  .summary-table tr:hover td {
+    background: rgba(201,168,76,0.03);
+  }
+
+  .summary-table td:first-child {
+    color: var(--gold);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+
+  .tag {
+    display: inline-block;
+    background: rgba(201,168,76,0.1);
+    border: 1px solid rgba(201,168,76,0.2);
+    color: var(--gold);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    padding: 0.2rem 0.6rem;
+    border-radius: 2px;
+  }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 4rem 2rem;
+    border-top: 1px solid rgba(201,168,76,0.1);
+    position: relative;
+    z-index: 1;
+  }
+
+  .footer-emblem {
+    font-family: 'Cinzel', serif;
+    font-size: 2rem;
+    color: var(--gold-dim);
+    margin-bottom: 1rem;
+    letter-spacing: 0.3em;
+  }
+
+  .footer-text {
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    font-style: italic;
+  }
+
+  /* HIGHLIGHT */
+  .highlight { color: var(--gold); }
+  .highlight-sand { color: var(--sand); }
+
+  /* CALLOUT */
+  .callout {
+    background: rgba(201,168,76,0.05);
+    border-left: 3px solid var(--gold);
+    padding: 1.5rem 2rem;
+    margin: 2rem 0;
+    font-style: italic;
+    color: var(--text-dim);
+    font-size: 1.05rem;
+  }
+
+  .callout strong { color: var(--sand); font-style: normal; }
+
+  /* TWO COL */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: start;
+  }
+
+  .analysis-text p {
+    margin-bottom: 1.2rem;
+    color: var(--text-dim);
+    font-size: 1rem;
+  }
+
+  .analysis-text p strong { color: var(--sand); }
+
+  /* NEANDERTHAL */
+  .archaic-box {
+    background: var(--surface);
+    border: 1px solid rgba(201,168,76,0.15);
+    padding: 3rem;
+    text-align: center;
+  }
+
+  .archaic-num {
+    font-family: 'Cinzel', serif;
+    font-size: 5rem;
+    font-weight: 900;
+    color: var(--gold);
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+
+  .archaic-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .oracle-grid, .haplo-grid, .two-col { grid-template-columns: 1fr; }
+    .bar-item { grid-template-columns: 140px 1fr 60px; }
+    .verdict-box { padding: 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-ornament"></div>
+  <div class="hero-content">
+    <div class="hero-kicker">DNA Ancestry Deep Analysis · Kit BF4213588</div>
+    <h1 class="hero-title">
+      <span class="line1">The Bactrian</span>
+      <span class="line2">Legacy</span>
+    </h1>
+    <p class="hero-subtitle">A complete genetic portrait tracing one lineage back 4,000 years to the heart of the ancient world's greatest crossroads civilization</p>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <span class="hero-stat-num">41%</span>
+        <span class="hero-stat-label">BMAC Origin</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-num">6.41</span>
+        <span class="hero-stat-label">Tajik Distance</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-num">#1</span>
+        <span class="hero-stat-label">Global Match</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-num">19kya</span>
+        <span class="hero-stat-label">Oldest Lineage</span>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <div class="scroll-line"></div>
+    Scroll
+  </div>
+</div>
+
+<div class="section-divider"></div>
+
+<!-- ANCIENT ORIGINS -->
+<section>
+  <div class="section-label">Chapter I</div>
+  <h2 class="section-title">Ancient Civilizations</h2>
+  <p class="section-intro">Vahaduo ancient DNA modeling reveals the exact archaeological cultures that built this genome — a model fit of just 1.71%, meaning near-perfect reconstruction.</p>
+
+  <div class="civilizations-grid">
+    <div class="civ-card" style="--card-accent: #C9A84C; --card-color: #C9A84C;">
+      <div class="civ-pct">41%</div>
+      <div class="civ-name">Bactria-Margiana<br>Archaeological Complex</div>
+      <div class="civ-date">~2200 BCE · BMAC</div>
+      <div class="civ-desc">The dominant ancestral civilization. Centered across modern Tajikistan and northern Afghanistan — Gonur Tepe, Togolok, Dashly. The direct geographic and genetic homeland. This is the Bactrian core.</div>
+    </div>
+    <div class="civ-card" style="--card-accent: #2B5BA8; --card-color: #6B9FE8;">
+      <div class="civ-pct" style="color:#6B9FE8;">37.8%</div>
+      <div class="civ-name">Sintashta<br>Culture</div>
+      <div class="civ-date">~2100 BCE · Bronze Age Steppe</div>
+      <div class="civ-desc">The Proto-Indo-Iranian steppe warriors who brought the ancestral Iranian language into Central Asia. This is why the Tajik people speak a language of the Indo-European family. The origin of Persian itself.</div>
+    </div>
+    <div class="civ-card" style="--card-accent: #4A7A35; --card-color: #7BBD5A;">
+      <div class="civ-pct" style="color:#7BBD5A;">8.8%</div>
+      <div class="civ-name">Indus Valley<br>Civilization</div>
+      <div class="civ-date">~2500 BCE · IVC</div>
+      <div class="civ-desc">Ancient contact between BMAC and the Indus Valley — documented through trade networks, shared iconography, and population movement across the ancient Silk Road corridor. Not modern South Asian admixture.</div>
+    </div>
+    <div class="civ-card" style="--card-accent: #7A4A1E; --card-color: #C47A3A;">
+      <div class="civ-pct" style="color:#C47A3A;">8.2%</div>
+      <div class="civ-name">Deerstones<br>Culture</div>
+      <div class="civ-date">~1000 BCE · Mongolian Steppe</div>
+      <div class="civ-desc">Bronze Age pastoralists of the Mongolian steppe. This component explains the Siberian/East Asian signal — present in all Tajiks as a result of millennia of contact with steppe peoples across Central Asia.</div>
+    </div>
+    <div class="civ-card" style="--card-accent: #6B3A7A; --card-color: #A06BB5;">
+      <div class="civ-pct" style="color:#A06BB5;">3.8%</div>
+      <div class="civ-name">Slab Grave<br>Culture</div>
+      <div class="civ-date">~1300 BCE · Iron Age Steppe</div>
+      <div class="civ-desc">Iron Age pastoralists of Central Asia. A late steppe layer representing the earliest Turkic-adjacent migrations through the region, long before the Karakhanid and Timurid periods.</div>
+    </div>
+    <div class="civ-card" style="--card-accent: #3A3A3A; --card-color: #888888;">
+      <div class="civ-pct" style="color:#888;">0.4%</div>
+      <div class="civ-name">Yellow River<br>Culture</div>
+      <div class="civ-date">Trace · East Asian</div>
+      <div class="civ-desc">Negligible trace ancestry from East Asian populations. At 0.4% this falls within noise range and likely reflects deep, ancient contact rather than any meaningful migration event.</div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <strong>Model fit: 1.71% distance.</strong> This is an exceptionally tight reconstruction — meaning these six ancient populations alone are sufficient to explain virtually the entire genome. No modern population needed as a proxy.
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ADMIXTURE RESULTS -->
+<section>
+  <div class="section-label">Chapter II</div>
+  <h2 class="section-title">Admixture Analysis</h2>
+  <p class="section-intro">Three independent calculators — HarappaWorld, Eurogenes K13, and puntDNAL K10 Ancient — all modeling the same genome from different angles, arriving at the same conclusion.</p>
+
+  <div class="bar-section">
+    <div class="bar-group">
+      <div class="bar-group-title">HarappaWorld <span>Best calculator for South/Central Asian ancestry</span></div>
+
+      <div class="bar-item">
+        <div class="bar-label">Baloch (Iranian Core)</div>
+        <div class="bar-track"><div class="bar-fill" style="--bar-color: #C9A84C;" data-width="30.33"></div></div>
+        <div class="bar-pct">30.33%</div>
+      </div>
+      <div class="bar-item">
+        <div class="bar-label">Caucasian (CHG/Iranian)</div>
+        <div class="bar-track"><div class="bar-fill" style="--bar-color: #E8C96A;" data-width="23.32"></div></div>
+        <div class="bar-pct">23.32%</div>
+      </div>
+      <div class="bar-item">
+        <div class="bar-label">NE-Euro (Steppe)</div>
+        <div class="bar-track"><div class="bar-fill" style="--bar-color: #6B9FE8;" data-width="20.69"></div></div>
+        <div class="bar-pct">20.69%</div>
+      </div>
+      <div class="bar-item">
+        <div class="bar-label">S-Indian (Ancient IVC)</div>
+        <div class="bar-track"><div class="bar-fill" style="--bar-color: #7BBD5A;" data-width="9.92"></div></div>
+        <div class="bar-pct">9.92%</div>
+      </div>
+      <div class="bar-item">
+        <div class="bar-label">Siberian (Turkic era)</div>
+        <div class="bar-track"><div class="bar-fill" style="--bar-color: #A06BB5;" data-width="5.21"></div></div>
+        <div class="bar-pct">5.21%</div>
+      </div>
+      <div class="bar-item">
+        <div class="bar-label">NE-Asian</div>
+        <div class="bar-track"><div class="bar-fill" style="--bar-color: #C47A3A;" data-width="4.27"></div></div>
+        <div class="bar-pct">4.27%</div>
+      </div>
+      <div class="bar-item">
+        <div class="bar-label">Mediterranean</div>
+        <div class="bar-track"><div class="bar-fill" style="--bar-color: #888;" data-width="3.45"></div></div>
+        <div class="bar-pct">3.45%</div>
+      </div>
+    </div>
+
+    <div class="bar-group">
+      <div class="bar-group-title">Eurogenes K13 <span>Fine-grained West Eurasian breakdown</span></div>
+
+      <div class="bar-item">
+        <div class="bar-label">West Asian</div>
+        <div class="bar-track"><div class="bar-fill" style="--bar-color: #C9A84C;" data-width="38.25"></div></div>
+        <div class="bar-pct">38.25%</div>
+      </div>
+      <div class="bar-item">
+        <div class="bar-label">South Asian</div>
+        <div class="bar-track"><div class="bar-fill" style="--bar-color: #7BBD5A;" data-width="18.43"></div></div>
+        <div class="bar-pct">18.43%</div>
+      </div>
+      <div class="bar-item">
+        <div class="bar-label">Baltic (Steppe)</div>
+        <div class="bar-track"><div class="bar-fill" style="--bar-color: #6B9FE8;" data-width="18.26"></div></div>
+        <div class="bar-pct">18.26%</div>
+      </div>
+      <div class="bar-item">
+        <div class="bar-label">North Atlantic</div>
+        <div class="bar-track"><div class="bar-fill" style="--bar-color: #888;" data-width="7.53"></div></div>
+        <div class="bar-pct">7.53%</div>
+      </div>
+      <div class="bar-item">
+        <div class="bar-label">East Mediterranean</div>
+        <div class="bar-track"><div class="bar-fill" style="--bar-color: #E8C96A;" data-width="6.87"></div></div>
+        <div class="bar-pct">6.87%</div>
+      </div>
+      <div class="bar-item">
+        <div class="bar-label">Siberian</div>
+        <div class="bar-track"><div class="bar-fill" style="--bar-color: #A06BB5;" data-width="6.71"></div></div>
+        <div class="bar-pct">6.71%</div>
+      </div>
+    </div>
+
+    <div class="bar-group">
+      <div class="bar-group-title">puntDNAL K10 Ancient <span>Deep ancient population components</span></div>
+
+      <div class="bar-item">
+        <div class="bar-label">CHG (Caucasus Hunters)</div>
+        <div class="bar-track"><div class="bar-fill" style="--bar-color: #C9A84C;" data-width="36.58"></div></div>
+        <div class="bar-pct">36.58%</div>
+      </div>
+      <div class="bar-item">
+        <div class="bar-label">ASI (Ancient South Asian)</div>
+        <div class="bar-track"><div class="bar-fill" style="--bar-color: #7BBD5A;" data-width="21.17"></div></div>
+        <div class="bar-pct">21.17%</div>
+      </div>
+      <div class="bar-item">
+        <div class="bar-label">WHG (Western Hunters)</div>
+        <div class="bar-track"><div class="bar-fill" style="--bar-color: #6B9FE8;" data-width="19.87"></div></div>
+        <div class="bar-pct">19.87%</div>
+      </div>
+      <div class="bar-item">
+        <div class="bar-label">ENF (Early Neolithic Farmers)</div>
+        <div class="bar-track"><div class="bar-fill" style="--bar-color: #E8C96A;" data-width="11.32"></div></div>
+        <div class="bar-pct">11.32%</div>
+      </div>
+      <div class="bar-item">
+        <div class="bar-label">E. Asian</div>
+        <div class="bar-track"><div class="bar-fill" style="--bar-color: #C47A3A;" data-width="2.90"></div></div>
+        <div class="bar-pct">2.90%</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ORACLE / POPULATION MATCHING -->
+<section>
+  <div class="section-label">Chapter III</div>
+  <h2 class="section-title">Population Oracle</h2>
+  <p class="section-intro">The Oracle tool computes genetic distance to every reference population on earth. Distance scores approaching zero indicate near-identical ancestry. The results are unambiguous.</p>
+
+  <div class="oracle-grid">
+    <div class="oracle-card" style="border-color: rgba(201,168,76,0.4); background: linear-gradient(135deg, rgba(201,168,76,0.08), var(--surface));">
+      <div class="oracle-rank">HarappaWorld · Rank #1 · Single Population</div>
+      <div class="oracle-pop top">Tajik</div>
+      <div class="oracle-dist top">6.41</div>
+      <div class="oracle-badge">DEFINITIVE MATCH</div>
+      <p style="margin-top:1rem; font-size:0.9rem; color:var(--text-dim);">The gap to #2 (Pashtun at 14.38) is over 8 points — an enormous margin in genetic distance terms. This is not a close call.</p>
+    </div>
+    <div class="oracle-card">
+      <div class="oracle-rank">Eurogenes K13 · Rank #1</div>
+      <div class="oracle-pop">Tajik</div>
+      <div class="oracle-dist">8.9</div>
+      <div style="margin-top:1rem; font-size:0.85rem; color:var(--text-dim);">Independently confirmed on a completely different calculator with a different reference panel. Consistent result.</div>
+    </div>
+    <div class="oracle-card">
+      <div class="oracle-rank">Vahaduo G25 · Modern Closest · Rank #1</div>
+      <div class="oracle-pop">Tajik_Badakhshan</div>
+      <div class="oracle-dist">0.0188</div>
+      <div style="margin-top:1rem; font-size:0.85rem; color:var(--text-dim);">Most granular result. Not just Tajik generally — specifically Badakhshan, the highland northeastern region of ancient Bactria.</div>
+    </div>
+    <div class="oracle-card">
+      <div class="oracle-rank">Mixed Mode · Top 20 Results</div>
+      <div class="oracle-pop">~93–95% Tajik</div>
+      <div class="oracle-dist">5.19</div>
+      <div style="margin-top:1rem; font-size:0.85rem; color:var(--text-dim);">All 20 mixed mode results are Tajik + Eastern European — the Eastern European addition compensates for slightly elevated steppe ancestry vs reference Tajiks.</div>
+    </div>
+  </div>
+
+  <div class="callout">
+    The Vahaduo modern population distance ranking places <strong>Tajik_Badakhshan first, followed by Tajik_Kulob, Pamiri_Ishkashim, Pamiri_Shugnan, and Pamiri_Rushan</strong> — all highland Pamiri/mountain Tajik populations. These are the most ancient and genetically preserved Iranian-speaking communities alive today.
+  </div>
+
+  <h3 style="font-family:'Cinzel',serif; font-size:1.3rem; color:var(--sand); margin-bottom:1.5rem;">Top Distance Rankings (Vahaduo G25)</h3>
+  <table class="summary-table">
+    <thead>
+      <tr>
+        <th>Rank</th>
+        <th>Population</th>
+        <th>Distance</th>
+        <th>Region</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>#1</td><td>Tajik_Badakhshan</td><td style="color:var(--gold);">0.0188</td><td>NE Afghanistan / SE Tajikistan</td></tr>
+      <tr><td>#2</td><td>Tajik_Kulob</td><td>0.0212</td><td>Southern Tajikistan</td></tr>
+      <tr><td>#3</td><td>Pamiri_Ishkashim</td><td>0.0234</td><td>Pamirs</td></tr>
+      <tr><td>#4</td><td>Pamiri_Shugnan</td><td>0.0240</td><td>Pamirs</td></tr>
+      <tr><td>#5</td><td>Pamiri_Rushan</td><td>0.0280</td><td>Pamirs</td></tr>
+      <tr><td>#6</td><td>Tajik_Takhar</td><td>0.0317</td><td>NE Afghanistan</td></tr>
+      <tr><td>#7</td><td>Wakhi</td><td>0.0324</td><td>Wakhan Corridor</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- HAPLOGROUPS -->
+<section>
+  <div class="section-label">Chapter IV</div>
+  <h2 class="section-title">Direct Lineages</h2>
+  <p class="section-intro">The Y-chromosome traces the unbroken paternal line — father to father to father — while mtDNA traces the unbroken maternal line. Both point to the same ancient Iranian homeland.</p>
+
+  <div class="haplo-grid">
+    <div class="haplo-card" style="--haplo-symbol: 'J1';">
+      <div class="haplo-type">Y-DNA · Paternal Line</div>
+      <div class="haplo-name">J-CTS5368</div>
+      <div class="haplo-age">J1 · Formed ~36,000 Years Ago · Zagros/Fertile Crescent</div>
+      <div class="haplo-desc">
+        <p style="margin-bottom:1rem;">Haplogroup J1 in Central Asian Iranians is not the Arab expansion lineage — it is far older. In Tajiks and Persians, J1 represents the <strong style="color:var(--sand);">Neolithic Iranian farmers</strong> who populated the Zagros mountains and Iranian plateau before recorded history.</p>
+        <p>This directly corresponds to the <strong style="color:var(--sand);">36.5% CHG (Caucasus Hunter-Gatherer)</strong> ancestry shown in autosomal results. J1 is almost certainly the Y-DNA haplogroup signature of that exact ancient population — the men who built the Iranian farmer substrate that eventually became the BMAC civilization.</p>
+      </div>
+    </div>
+    <div class="haplo-card" style="--haplo-symbol: 'X2';">
+      <div class="haplo-type">mtDNA · Maternal Line</div>
+      <div class="haplo-name">X2</div>
+      <div class="haplo-age">Formed ~19,000 Years Ago · Middle East / Caucasus</div>
+      <div class="haplo-desc">
+        <p style="margin-bottom:1rem;">Haplogroup X2 is rare globally (2–4% in most populations) and originates precisely in the <strong style="color:var(--sand);">Caucasus and Middle East region</strong> — the same geographic origin as the CHG/Iranian farmer ancestry. Highest concentrations are found in Caucasus and ancient Iranian plateau populations.</p>
+        <p>This is the <strong style="color:var(--sand);">maternal signature of the ancient Caucasus/Iranian plateau people</strong> — converging independently with the paternal J1 line on the same ancestral population, 19,000 years ago.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <strong>Remarkable convergence:</strong> Both the direct paternal (J1-CTS5368) and direct maternal (X2) lineages independently trace back to the <strong>same ancient Iranian/Caucasus farmer population</strong>. No steppe maternal line. No East Asian maternal line. The deepest blood on both sides is pure ancient Iranian corridor.
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- TIMELINE -->
+<section>
+  <div class="section-label">Chapter V</div>
+  <h2 class="section-title">Through Deep Time</h2>
+  <p class="section-intro">A chronological reconstruction of the ancestral journey — from the first anatomically modern humans out of Africa, to the Bactrian civilization, to the present day.</p>
+
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-date">~19,000 BCE</div>
+      <div class="timeline-title">Maternal Lineage Emerges — X2</div>
+      <div class="timeline-desc">A woman living in the Caucasus or Middle East at the peak of the last Ice Age becomes the ancestor of the X2 maternal lineage. This is the oldest trackable ancestor on the maternal line.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-date">~7,000–5,000 BCE</div>
+      <div class="timeline-title">Iranian Neolithic Farmers — CHG Peak</div>
+      <div class="timeline-desc">Ancestors inhabit the Zagros mountains and Iranian plateau as Neolithic farmers. The J1 paternal line is already established here. This is the CHG/Baloch/Caucasian component making up ~54% of the autosomal genome.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-date">~3,500 BCE</div>
+      <div class="timeline-title">Sarazm Culture — Tajikistan</div>
+      <div class="timeline-desc">Ancestors are now specifically in the Zarafshan Valley of modern Tajikistan — the Sarazm Eneolithic culture, a predecessor to BMAC. This is the first specifically Tajik geographic anchor point.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-date">~2,200–1,800 BCE</div>
+      <div class="timeline-title">Bactria-Margiana Archaeological Complex — BMAC</div>
+      <div class="timeline-desc">The BMAC civilization flourishes across modern Tajikistan and northern Afghanistan. Ancestors are core members — 41% of the genome traces here. Gonur Tepe, Togolok, Dashly are ancestral cities. Trade with Indus Valley brings the 8.8% IVC component.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-date">~2,100–1,800 BCE</div>
+      <div class="timeline-title">Sintashta Migration — Iranian Languages Arrive</div>
+      <div class="timeline-desc">Proto-Indo-Iranian speaking Sintashta culture populations migrate into the BMAC region from the Eurasian steppe. They contribute 37.8% of the genome and bring what will become the Persian language family — the ancestral tongue of Tajik Dari.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-date">~800–300 BCE</div>
+      <div class="timeline-title">Bactrian & Sogdian Civilization</div>
+      <div class="timeline-desc">Direct descendants participate in the great Iranian civilizations of Bactria and Sogdia — two of the most culturally significant peoples of the ancient world. The Silk Road runs through ancestral territory. Zoroastrianism flourishes.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-date">~700–1200 CE</div>
+      <div class="timeline-title">Turkic Era — Minor East Asian Admixture</div>
+      <div class="timeline-desc">Karakhanid and later Mongol-era population movements bring the ~9–10% Siberian/East Asian component. Despite centuries of Turkic political dominance, the Iranian population of Bactria maintained its identity and language — becoming the Tajiks.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-date">Present Day</div>
+      <div class="timeline-title">Tajik_Badakhshan — The Continuous Line</div>
+      <div class="timeline-desc">The genome clusters at distance 0.0188 from Tajik_Badakhshan — the mountain Tajiks of the Pamir corridor, one of the most ancient continuously inhabited Iranian-speaking regions on earth. The line has not broken.</div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- 23andME + ARCHAIC -->
+<section>
+  <div class="section-label">Chapter VI</div>
+  <h2 class="section-title">23andMe Surface Results</h2>
+  <p class="section-intro">23andMe's consumer-facing breakdown confirms the deep analysis, using different methodology and arriving at the same population profile.</p>
+
+  <div class="two-col">
+    <div>
+      <div class="bar-group">
+        <div class="bar-group-title">Ancestry Composition</div>
+        <div class="bar-item">
+          <div class="bar-label">Central Asian</div>
+          <div class="bar-track"><div class="bar-fill" style="--bar-color: #C9A84C;" data-width="65.8"></div></div>
+          <div class="bar-pct">65.8%</div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-label">Iranian / Caucasian / Mesop.</div>
+          <div class="bar-track"><div class="bar-fill" style="--bar-color: #6B9FE8;" data-width="24.9"></div></div>
+          <div class="bar-pct">24.9%</div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-label">N. Indian & Pakistani</div>
+          <div class="bar-track"><div class="bar-fill" style="--bar-color: #7BBD5A;" data-width="7.5"></div></div>
+          <div class="bar-pct">7.5%</div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-label">European (steppe artifact)</div>
+          <div class="bar-track"><div class="bar-fill" style="--bar-color: #888;" data-width="1.0"></div></div>
+          <div class="bar-pct">1.0%</div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-label">East Asian</div>
+          <div class="bar-track"><div class="bar-fill" style="--bar-color: #C47A3A;" data-width="0.8"></div></div>
+          <div class="bar-pct">0.8%</div>
+        </div>
+      </div>
+    </div>
+    <div class="analysis-text">
+      <p>The <strong>65.8% Central Asian + 24.9% Iranian/Caucasian</strong> together represent ~91% pure Iranian corridor ancestry. These two categories are not separate ancestries — they are the same ancient population measured by different algorithmic boundaries.</p>
+      <p>The <strong>7.5% Northern Indian & Pakistani</strong> aligns exactly with the BMAC-Indus Valley Civilization contact signal found in Vahaduo modeling (8.8%). This is ancient Bronze Age contact, not recent South Asian ancestry.</p>
+      <p>The <strong>1% "European"</strong> (French, Irish, Scottish) is a well-known 23andMe artifact — the algorithm misassigns the NE-Euro/steppe component to modern European populations because they share the same ancient steppe ancestry. This does not reflect any real European heritage.</p>
+      <p>The ancestry timeline confirms <strong>Central Asian ancestry at generations 1–2</strong> — fully continuous and recent, confirming unbroken heritage from this region with no admixture events within living memory.</p>
+    </div>
+  </div>
+
+  <div style="margin-top:3rem; display:grid; grid-template-columns:1fr 1fr; gap:2rem;">
+    <div class="archaic-box">
+      <div class="archaic-num">243</div>
+      <div class="archaic-label">Neanderthal Variants Detected</div>
+      <p style="margin-top:1rem; font-size:0.9rem; color:var(--text-dim);">Less than 2% Neanderthal DNA — standard for West Eurasian populations. The Neanderthal interbreeding event occurred ~50,000–60,000 years ago as modern humans moved out of Africa into the Middle East.</p>
+    </div>
+    <div class="archaic-box">
+      <div class="archaic-num">6</div>
+      <div class="archaic-label">DNA Relatives Located</div>
+      <p style="margin-top:1rem; font-size:0.9rem; color:var(--text-dim);">23andMe DNA relatives are geographically pinned to the Tajikistan/Afghanistan border region — precisely the Badakhshan corridor — confirming the genetic population match with a real family geography.</p>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- FINAL VERDICT -->
+<section>
+  <div class="section-label">Conclusion</div>
+  <h2 class="section-title">The Complete Picture</h2>
+  <p class="section-intro">Every tool, every calculator, every methodology — all converging on a single coherent genetic narrative.</p>
+
+  <table class="summary-table">
+    <thead>
+      <tr>
+        <th>Analysis Layer</th>
+        <th>Finding</th>
+        <th>Significance</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Vahaduo Ancient</td>
+        <td>41% BMAC · 37.8% Sintashta · 1.71% fit</td>
+        <td>Direct descent from Bactria-Margiana civilization</td>
+      </tr>
+      <tr>
+        <td>HarappaWorld Oracle</td>
+        <td>Tajik #1 at 6.41 distance</td>
+        <td>Massive gap to all other populations worldwide</td>
+      </tr>
+      <tr>
+        <td>Eurogenes K13 Oracle</td>
+        <td>Tajik #1 at 8.9 distance</td>
+        <td>Independent confirmation on separate calculator</td>
+      </tr>
+      <tr>
+        <td>Vahaduo G25 Modern</td>
+        <td>Tajik_Badakhshan #1 at 0.0188</td>
+        <td>Specifically Badakhshan — ancient Bactrian highland region</td>
+      </tr>
+      <tr>
+        <td>Y-DNA Haplogroup</td>
+        <td>J1-CTS5368</td>
+        <td>Ancient Iranian plateau Neolithic farmer paternal line</td>
+      </tr>
+      <tr>
+        <td>mtDNA Haplogroup</td>
+        <td>X2</td>
+        <td>Ancient Caucasus/Iranian maternal line ~19,000 BCE</td>
+      </tr>
+      <tr>
+        <td>23andMe Composition</td>
+        <td>65.8% Central Asian + 24.9% Iranian/Caucasian</td>
+        <td>~91% pure Iranian corridor ancestry</td>
+      </tr>
+      <tr>
+        <td>DNA Relatives Map</td>
+        <td>Pinned to Tajikistan/Afghanistan border</td>
+        <td>Geographic confirmation of Badakhshan/Bactrian roots</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="verdict-box">
+    <div class="verdict-label">Final Assessment · All Methodologies Converge</div>
+    <div class="verdict-text">
+      A living genetic record of the Bactria-Margiana civilization — both paternal and maternal lines independently tracing to ancient Iranian farmer populations, closest modern relatives the highland Tajiks of Badakhshan, the most ancient continuously inhabited Iranian-speaking corridor on earth.
+    </div>
+    <div class="verdict-sub">
+      This is not a mixed or ambiguous result. Every single layer of the genome — autosomal, Y-DNA, mtDNA, ancient modeling, modern distance — tells the same story without contradiction. The Bactrian line is unbroken.
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-emblem">◆ BF4213588 ◆</div>
+  <p class="footer-text">Analysis conducted via GEDmatch · HarappaWorld · Eurogenes K13 · puntDNAL K10 Ancient · Vahaduo G25 · 23andMe<br>
+  Data sources: Yunusbayev et al., Harappa Ancestry Project, Zack Ajmal · Ancient DNA references: Reich Lab, Copenhagen Group</p>
+</footer>
+
+<script>
+  // Intersection Observer for bar animations
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        // Trigger bar fill animations
+        if (entry.target.classList.contains('bar-item')) {
+          const fill = entry.target.querySelector('.bar-fill');
+          if (fill) {
+            const width = fill.getAttribute('data-width');
+            setTimeout(() => { fill.style.width = width + '%'; }, 100);
+          }
+        }
+        if (entry.target.classList.contains('timeline-item')) {
+          // already handled by visible class
+        }
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.bar-item, .timeline-item').forEach(el => {
+    observer.observe(el);
+  });
+
+  // Stagger bar items
+  document.querySelectorAll('.bar-group').forEach(group => {
+    group.querySelectorAll('.bar-item').forEach((item, i) => {
+      item.style.transitionDelay = (i * 0.08) + 's';
+    });
+  });
+
+  // Stagger timeline items
+  document.querySelectorAll('.timeline-item').forEach((item, i) => {
+    item.style.transitionDelay = (i * 0.1) + 's';
+  });
+</script>
+
+</body>
+</html>
